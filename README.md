@@ -26,7 +26,12 @@ Password `Demo@12345`: `citizen@civiclens.demo`, `admin@civiclens.demo`, `roads@
 Copy `server/.env.example` to `server/.env`, fill it in, then `npm run dev` in both folders.
 `npm run create-admin` creates the first admin from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 Upgrading v1 data: `npm run migrate` is a dry run; `npm run migrate -- --apply` changes data (back up first).
-Docker: set `JWT_SECRET`, then `docker compose up --build` and open http://localhost:8080.
+
+## Deploy to Vercel
+`vercel.json` builds the client and serves the API as a function. Set `MONGO_URI` (Atlas), `JWT_SECRET`,
+`CRON_SECRET`, `STORAGE=mongo`, `EMBEDDINGS=off`, `TRUST_PROXY=1` and `VITE_REALTIME=off`.
+On Vercel: updates are polled every 30 s instead of pushed, deadlines are checked daily, uploads are limited
+to 4 MB, and duplicates use location plus category because the embedding model is too large for a function.
 
 API docs: `/api/docs`.
 
@@ -38,7 +43,7 @@ flowchart LR
   A --> M[(MongoDB)]
   A --> C[Claude triage]
   A --> E[Local embedding model]
-  A --> I[Cloudinary or disk]
+  A --> I[Cloudinary, MongoDB or disk]
   J[SLA job] --> M
 ```
 

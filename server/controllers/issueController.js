@@ -102,7 +102,7 @@ exports.triage = async (req, res) => {
 };
 exports.duplicates = async (req, res) => {
   const found = await findDuplicates(req.body);
-  res.json({ duplicates: found.map((d) => ({ ...view(d.issue, req.user), similarity: Math.round(d.similarity * 100) })) });
+  res.json({ duplicates: found.map((d) => ({ ...view(d.issue, req.user), similarity: d.similarity == null ? null : Math.round(d.similarity * 100) })) });
 };
 
 exports.create = async (req, res) => {

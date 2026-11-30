@@ -30,6 +30,10 @@ export function AuthProvider({ children }) {
   }, [logout]);
   useEffect(() => {
     if (!user) return;
+    if (import.meta.env.VITE_REALTIME === "off") {
+      const id = setInterval(() => document.visibilityState === "visible" && setTick((t) => t + 1), 30000);
+      return () => clearInterval(id);
+    }
     const socket = io(API_ORIGIN || undefined, { auth: { token: localStorage.getItem("token") } });
     socket.on("issue:changed", (e) => {
       setTick((t) => t + 1);

@@ -2,6 +2,7 @@ const { Router } = require("express");
 const { rateLimit } = require("express-rate-limit");
 const users = require("../controllers/userController");
 const issues = require("../controllers/issueController");
+const { escalateOverdue } = require("../services/sla");
 const analytics = require("../controllers/analyticsController");
 const { protect, optionalAuth, allow } = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
@@ -17,6 +18,12 @@ const limit = (max, minutes, perUser) => rateLimit({
 
 module.exports = () => {
   const r = Router();
+  // Called by Vercel Cron, which sends CRON_SECRET as a bearer token.
+  r.get("/cron/sla", async (req, res) => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || req.headers.authorization !== `Bearer ${secret}`) return res.status(401).json({ message: "Not authorized" });
+    res.json({ escalated: await escalateOverdue() });
+  });
   r.use(limit(600, 15));
   const auth = limit(20, 15);
   r.post("/users/register", auth, v.body(s.register), users.register);

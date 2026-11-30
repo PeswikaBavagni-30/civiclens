@@ -81,7 +81,7 @@ export default function Report() {
               {dups.map((d) => (
                 <div key={d._id} className="flex flex-wrap items-center gap-2 border-t border-peacock-100 py-2">
                   <Link className="min-w-0 flex-1 underline" to={`/issues/${d._id}`} target="_blank">{d.title}</Link>
-                  <StatusPill status={d.status} /><span className="text-xs">{d.similarity}% {t("match")}</span>
+                  <StatusPill status={d.status} />{d.similarity != null && <span className="text-xs">{d.similarity}% {t("match")}</span>}
                   {!d.mine && <button type="button" className="btn-green py-1 text-sm" disabled={!!busy} onClick={() => support(d._id)}><ThumbsUp size={14} aria-hidden />{t("support")}</button>}
                 </div>
               ))}

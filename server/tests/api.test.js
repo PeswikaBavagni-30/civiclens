@@ -107,6 +107,17 @@ test("uploads are judged by content", async () => {
   assert.equal((await up(Buffer.concat([png, Buffer.alloc(6e6)]), "big.png")).status, 400);
 });
 
+test("images can be stored in and served from MongoDB", async () => {
+  process.env.STORAGE = "mongo";
+  try {
+    const r = await as("citizen", request(app).post("/api/issues")).field("title", "Deep pothole").field("description", "A long description here")
+      .field("category", "Roads").field("location", '{"lat":20,"lng":70}').attach("image", png, "a.png");
+    const got = await request(app).get(r.body.issue.image);
+    assert.equal(got.headers["content-type"], "image/png");
+    assert.ok(got.body.equals(png));
+  } finally { process.env.STORAGE = "local"; }
+});
+
 test("validation: missing location, bad id, bad filters", async () => {
   assert.equal((await report({ location: undefined })).status, 400);
   assert.equal((await report({ location: "undefined" })).status, 400);

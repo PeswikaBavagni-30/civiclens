@@ -22,6 +22,12 @@ const createApp = () => {
   });
   app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(require("./docs/openapi.json")));
   app.use("/uploads", express.static(UPLOAD_DIR));
+  app.get("/uploads/:name", async (req, res, next) => {
+    if (process.env.STORAGE !== "mongo") return next();
+    const image = await require("./models/Image").findOne({ name: req.params.name });
+    if (!image) return next();
+    res.set("Cache-Control", "public, max-age=31536000, immutable").type(image.mime).send(image.data);
+  });
   app.use("/api", routes());
   app.use((req, res) => res.status(404).json({ message: "Not found" }));
   // eslint-disable-next-line no-unused-vars

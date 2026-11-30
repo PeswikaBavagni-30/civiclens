@@ -11,7 +11,8 @@ const detectImage = (b) => {
   return null;
 };
 const useCloudinary = () =>
-  process.env.STORAGE !== "local" &&
+  !["local", "mongo"].includes(process.env.STORAGE) &&
+  /^[\w-]{1,40}$/.test(process.env.CLOUDINARY_CLOUD_NAME || "") && // ignores placeholder text
   ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"].every((k) => process.env[k]);
 
 const saveImage = async (file) => {
@@ -27,6 +28,11 @@ const saveImage = async (file) => {
       cloudinary.uploader.upload_stream({ folder: "civiclens_issues", resource_type: "image" },
         (err, r) => (err ? reject(new Error(err.message)) : resolve(r))).end(file.buffer));
     return result.secure_url;
+  }
+  if (process.env.STORAGE === "mongo") {
+    const id = `${randomUUID()}.${file.detected.ext}`;
+    await require("../models/Image").create({ name: id, mime: file.detected.mime, data: file.buffer });
+    return `/uploads/${id}`;
   }
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
   const name = `${randomUUID()}.${file.detected.ext}`;

@@ -1,0 +1,10 @@
+node_modules
+.env
+.env.*
+.cache
+uploads
+client/dist
+client/test-results
+docs/screenshots
+server/tests
+client/e2e

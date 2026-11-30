@@ -30,5 +30,5 @@ const embed = async (text) => {
   return { vector: hashed(text), model: "hashed-256" };
 };
 const cosine = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
-const THRESHOLDS = { [MODEL]: 0.6, "hashed-256": 0.35 };
+const THRESHOLDS = { [MODEL]: 0.6 };
 module.exports = { embed, cosine, THRESHOLDS };
