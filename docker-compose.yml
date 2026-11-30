@@ -1,0 +1,21 @@
+services:
+  mongo:
+    image: mongo:8
+    volumes: [mongo:/data/db]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"], interval: 5s, retries: 12 }
+  server:
+    build: ./server
+    environment:
+      MONGO_URI: mongodb://mongo:27017/civiclens
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET first}
+      STORAGE: local
+      TRUST_PROXY: "1"
+      CLIENT_ORIGIN: http://localhost:8080
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes: ["uploads:/app/uploads", "models:/app/.cache"]
+    depends_on: { mongo: { condition: service_healthy } }
+  client:
+    build: ./client
+    ports: ["8080:80"]
+    depends_on: [server]
+volumes: { mongo: {}, uploads: {}, models: {} }

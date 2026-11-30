@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  body { @apply bg-white font-sans text-peacock-900 antialiased; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-peacock-500; }
+}
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg bg-peacock-700 px-4 py-2 font-semibold text-white transition hover:bg-peacock-800 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-green { @apply btn bg-leaf-600 hover:bg-leaf-700; }
+  .btn-light { @apply btn border border-peacock-200 bg-white text-peacock-700 hover:bg-peacock-50; }
+  .field { @apply w-full rounded-lg border border-peacock-200 bg-white px-3 py-2 text-peacock-900; }
+  .label { @apply mb-1 block text-sm font-semibold; }
+  .card { @apply rounded-xl border border-peacock-100 bg-white p-5; }
+  .pill { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+}
+.leaflet-container { z-index: 0; font: inherit; }
+.cluster { display: grid; place-items: center; border-radius: 50%; background: #00627a; border: 3px solid #cff3e2; color: #fff; font-weight: 700; }
+.pin { border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 2px solid #fff; box-shadow: 0 1px 4px #003a4a88; }
